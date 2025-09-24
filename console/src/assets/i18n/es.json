@@ -2541,6 +2541,8 @@
     "GRANT": "Tipos de concesión",
     "ADDITIONALORIGINS": "Orígenes adicionales",
     "ADDITIONALORIGINSDESC": "Si quieres añadir orígenes adicionales a tu aplicación que no se usan como redirección puedes hacerlo aquí.",
+    "ALLOWEDSCOPEPREFIXES": "Prefijos de scope permitidos",
+    "ALLOWEDSCOPEPREFIXESDESC": "Scopes definidos por el cliente que comiencen con alguno de estos valores seran incluidos en la autorizacion.",
     "ORIGINS": "Orígenes",
     "NOTANORIGIN": "El valor introducido no es un orígen",
     "PROSWITCH": "Soy pro. Saltar este asistente.",

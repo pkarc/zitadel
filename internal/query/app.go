@@ -75,8 +75,9 @@ type SAMLApp struct {
 }
 
 type APIApp struct {
-	ClientID       string
-	AuthMethodType domain.APIAuthMethodType
+	ClientID             string
+	AuthMethodType       domain.APIAuthMethodType
+	AllowedScopePrefixes database.TextArray[string]
 }
 
 type AppSearchQueries struct {
@@ -185,6 +186,10 @@ var (
 	}
 	AppAPIConfigColumnAuthMethod = Column{
 		name:  projection.AppAPIConfigColumnAuthMethod,
+		table: appAPIConfigsTable,
+	}
+	AppAPIConfigColumnAllowedScopePrefixes = Column{
+		name:  projection.AppAPIConfigColumnAllowedScopePrefixes,
 		table: appAPIConfigsTable,
 	}
 )
@@ -684,6 +689,7 @@ func prepareAppQuery(activeOnly bool) (sq.SelectBuilder, func(*sql.Row) (*App, e
 		AppAPIConfigColumnAppID.identifier(),
 		AppAPIConfigColumnClientID.identifier(),
 		AppAPIConfigColumnAuthMethod.identifier(),
+		AppAPIConfigColumnAllowedScopePrefixes.identifier(),
 
 		AppOIDCConfigColumnAppID.identifier(),
 		AppOIDCConfigColumnVersion.identifier(),
@@ -753,6 +759,7 @@ func scanApp(row *sql.Row) (*App, error) {
 		&apiConfig.appID,
 		&apiConfig.clientID,
 		&apiConfig.authMethod,
+		&apiConfig.allowedScopePrefixes,
 
 		&oidcConfig.appID,
 		&oidcConfig.version,
@@ -963,6 +970,7 @@ func prepareAppsQuery() (sq.SelectBuilder, func(*sql.Rows) (*Apps, error)) {
 			AppAPIConfigColumnAppID.identifier(),
 			AppAPIConfigColumnClientID.identifier(),
 			AppAPIConfigColumnAuthMethod.identifier(),
+			AppAPIConfigColumnAllowedScopePrefixes.identifier(),
 
 			AppOIDCConfigColumnAppID.identifier(),
 			AppOIDCConfigColumnVersion.identifier(),
@@ -1020,6 +1028,7 @@ func prepareAppsQuery() (sq.SelectBuilder, func(*sql.Rows) (*Apps, error)) {
 					&apiConfig.appID,
 					&apiConfig.clientID,
 					&apiConfig.authMethod,
+					&apiConfig.allowedScopePrefixes,
 
 					&oidcConfig.appID,
 					&oidcConfig.version,
@@ -1210,9 +1219,10 @@ func (c sqlSAMLConfig) set(app *App) {
 }
 
 type sqlAPIConfig struct {
-	appID      sql.NullString
-	clientID   sql.NullString
-	authMethod sql.NullInt16
+	appID                sql.NullString
+	clientID             sql.NullString
+	authMethod           sql.NullInt16
+	allowedScopePrefixes database.TextArray[string]
 }
 
 func (c sqlAPIConfig) set(app *App) {
@@ -1220,7 +1230,8 @@ func (c sqlAPIConfig) set(app *App) {
 		return
 	}
 	app.APIConfig = &APIApp{
-		ClientID:       c.clientID.String,
-		AuthMethodType: domain.APIAuthMethodType(c.authMethod.Int16),
+		ClientID:             c.clientID.String,
+		AuthMethodType:       domain.APIAuthMethodType(c.authMethod.Int16),
+		AllowedScopePrefixes: c.allowedScopePrefixes,
 	}
 }

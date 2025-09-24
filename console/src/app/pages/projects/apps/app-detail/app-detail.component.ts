@@ -163,6 +163,7 @@ export class AppDetailComponent implements OnInit, OnDestroy {
   public redirectUrisList: string[] = [];
   public postLogoutRedirectUrisList: string[] = [];
   public additionalOriginsList: string[] = [];
+  public allowedScopePrefixesList: string[] = [];
 
   public isZitadel: boolean = false;
   public docs!: GetOIDCInformationResponse.AsObject;
@@ -272,6 +273,10 @@ export class AppDetailComponent implements OnInit, OnDestroy {
 
   public additionalOriginsListChanged(origins: string[]): void {
     this.additionalOriginsList = origins;
+  }
+
+  public allowedScopePrefixesListChanged(prefixes: string[]): void {
+    this.allowedScopePrefixesList = prefixes;
   }
 
   public openNameDialog(): void {
@@ -397,6 +402,7 @@ export class AppDetailComponent implements OnInit, OnDestroy {
                 } else {
                   this.settingsList = [
                     { id: 'configuration', i18nKey: 'APP.CONFIGURATION' },
+                    { id: 'allowed-scope-prefixes', i18nKey: 'APP.ALLOWEDSCOPEPREFIXES' },
                     { id: 'urls', i18nKey: 'APP.URLS' },
                   ];
                 }
@@ -455,6 +461,9 @@ export class AppDetailComponent implements OnInit, OnDestroy {
               }
               if (this.app.apiConfig) {
                 this.apiForm.patchValue(this.app.apiConfig);
+              }
+              if (this.app.apiConfig?.allowedScopePrefixesList) {
+                this.allowedScopePrefixesList = this.app.apiConfig.allowedScopePrefixesList;
               }
 
               this.oidcForm.valueChanges.subscribe((oidcConfig) => {
@@ -726,11 +735,13 @@ export class AppDetailComponent implements OnInit, OnDestroy {
   public saveAPIApp(): void {
     if (this.apiForm.valid && this.app?.apiConfig) {
       this.app.apiConfig.authMethodType = this.apiAuthMethodType?.value;
+      this.app.apiConfig.allowedScopePrefixesList = this.allowedScopePrefixesList;
 
       const req = new UpdateAPIAppConfigRequest();
       req.setProjectId(this.projectId);
       req.setAppId(this.app.id);
       req.setAuthMethodType(this.app.apiConfig.authMethodType);
+      req.setAllowedScopePrefixesList(this.app.apiConfig.allowedScopePrefixesList);
 
       this.mgmtService
         .updateAPIAppConfig(req)

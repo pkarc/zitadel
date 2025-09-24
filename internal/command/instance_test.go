@@ -94,6 +94,7 @@ func apiAppEvents(ctx context.Context, orgID, projectID, id, name string) []even
 			"clientID",
 			"",
 			domain.APIAuthMethodTypePrivateKeyJWT,
+			[]string{},	
 		),
 	}
 }

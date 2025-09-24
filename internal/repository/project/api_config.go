@@ -27,7 +27,8 @@ type APIConfigAddedEvent struct {
 	ClientSecret *crypto.CryptoValue `json:"clientSecret,omitempty"`
 	HashedSecret string              `json:"hashedSecret,omitempty"`
 
-	AuthMethodType domain.APIAuthMethodType `json:"authMethodType,omitempty"`
+	AuthMethodType       domain.APIAuthMethodType `json:"authMethodType,omitempty"`
+	AllowedScopePrefixes []string                 `json:"allowedScopePrefixes,omitempty"`
 }
 
 func (e *APIConfigAddedEvent) Payload() interface{} {
@@ -45,6 +46,7 @@ func NewAPIConfigAddedEvent(
 	clientID string,
 	hashedSecret string,
 	authMethodType domain.APIAuthMethodType,
+	allowedScopePrefixes []string,
 ) *APIConfigAddedEvent {
 	return &APIConfigAddedEvent{
 		BaseEvent: *eventstore.NewBaseEventForPush(
@@ -56,6 +58,7 @@ func NewAPIConfigAddedEvent(
 		ClientID:       clientID,
 		HashedSecret:   hashedSecret,
 		AuthMethodType: authMethodType,
+		AllowedScopePrefixes: allowedScopePrefixes,
 	}
 }
 
@@ -73,6 +76,14 @@ func (e *APIConfigAddedEvent) Validate(cmd eventstore.Command) bool {
 	}
 	if e.AuthMethodType != c.AuthMethodType {
 		return false
+	}
+	if len(e.AllowedScopePrefixes) != len(c.AllowedScopePrefixes) {
+		return false
+	}
+	for i, prefix := range e.AllowedScopePrefixes {
+		if prefix != c.AllowedScopePrefixes[i] {
+			return false
+		}
 	}
 
 	return true
@@ -94,8 +105,9 @@ func APIConfigAddedEventMapper(event eventstore.Event) (eventstore.Event, error)
 type APIConfigChangedEvent struct {
 	eventstore.BaseEvent `json:"-"`
 
-	AppID          string                    `json:"appId"`
-	AuthMethodType *domain.APIAuthMethodType `json:"authMethodType,omitempty"`
+	AppID          		 string                    `json:"appId"`
+	AuthMethodType 		 *domain.APIAuthMethodType `json:"authMethodType,omitempty"`
+	AllowedScopePrefixes *[]string 				   `json:"allowedScopePrefixes,omitempty"`
 }
 
 func (e *APIConfigChangedEvent) Payload() interface{} {
@@ -135,6 +147,16 @@ type APIConfigChanges func(event *APIConfigChangedEvent)
 func ChangeAPIAuthMethodType(authMethodType domain.APIAuthMethodType) func(event *APIConfigChangedEvent) {
 	return func(e *APIConfigChangedEvent) {
 		e.AuthMethodType = &authMethodType
+	}
+}
+
+func ChangeAllowedScopePrefixes(allowedScopePrefixes []string) func(event *APIConfigChangedEvent) {
+	return func(e *APIConfigChangedEvent) {
+		if allowedScopePrefixes == nil {
+			// explicitly set them to empty so we can differentiate "not set" in the event in case of no changes
+			allowedScopePrefixes = make([]string, 0)
+		}
+		e.AllowedScopePrefixes = &allowedScopePrefixes
 	}
 }
 

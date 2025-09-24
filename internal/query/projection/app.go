@@ -31,12 +31,13 @@ const (
 	AppColumnState         = "state"
 	AppColumnSequence      = "sequence"
 
-	appAPITableSuffix              = "api_configs"
-	AppAPIConfigColumnAppID        = "app_id"
-	AppAPIConfigColumnInstanceID   = "instance_id"
-	AppAPIConfigColumnClientID     = "client_id"
-	AppAPIConfigColumnClientSecret = "client_secret"
-	AppAPIConfigColumnAuthMethod   = "auth_method"
+	appAPITableSuffix             		   = "api_configs"
+	AppAPIConfigColumnAppID        		   = "app_id"
+	AppAPIConfigColumnInstanceID   		   = "instance_id"
+	AppAPIConfigColumnClientID     		   = "client_id"
+	AppAPIConfigColumnClientSecret 		   = "client_secret"
+	AppAPIConfigColumnAuthMethod   		   = "auth_method"
+	AppAPIConfigColumnAllowedScopePrefixes = "allowed_scope_prefixes"
 
 	appOIDCTableSuffix                          = "oidc_configs"
 	AppOIDCConfigColumnAppID                    = "app_id"
@@ -104,6 +105,7 @@ func (*appProjection) Init() *old_handler.Check {
 			handler.NewColumn(AppAPIConfigColumnClientID, handler.ColumnTypeText),
 			handler.NewColumn(AppAPIConfigColumnClientSecret, handler.ColumnTypeText, handler.Nullable()),
 			handler.NewColumn(AppAPIConfigColumnAuthMethod, handler.ColumnTypeEnum),
+			handler.NewColumn(AppAPIConfigColumnAllowedScopePrefixes, handler.ColumnTypeTextArray, handler.Nullable()),
 		},
 			handler.NewPrimaryKey(AppAPIConfigColumnInstanceID, AppAPIConfigColumnAppID),
 			appAPITableSuffix,
@@ -371,6 +373,7 @@ func (p *appProjection) reduceAPIConfigAdded(event eventstore.Event) (*handler.S
 				handler.NewCol(AppAPIConfigColumnClientID, e.ClientID),
 				handler.NewCol(AppAPIConfigColumnClientSecret, crypto.SecretOrEncodedHash(e.ClientSecret, e.HashedSecret)),
 				handler.NewCol(AppAPIConfigColumnAuthMethod, e.AuthMethodType),
+				handler.NewCol(AppAPIConfigColumnAllowedScopePrefixes, database.TextArray[string](e.AllowedScopePrefixes)),
 			},
 			handler.WithTableSuffix(appAPITableSuffix),
 		),
@@ -395,6 +398,9 @@ func (p *appProjection) reduceAPIConfigChanged(event eventstore.Event) (*handler
 	cols := make([]handler.Column, 0, 2)
 	if e.AuthMethodType != nil {
 		cols = append(cols, handler.NewCol(AppAPIConfigColumnAuthMethod, *e.AuthMethodType))
+	}
+	if e.AllowedScopePrefixes != nil {
+		cols = append(cols, handler.NewCol(AppAPIConfigColumnAllowedScopePrefixes, database.TextArray[string](*e.AllowedScopePrefixes)))
 	}
 	if len(cols) == 0 {
 		return handler.NewNoOpStatement(e), nil

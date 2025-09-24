@@ -248,6 +248,12 @@ message APIConfig {
             description: "defines how the API passes the login credentials";
         }
     ];
+    repeated string allowed_scope_prefixes = 4 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "[\"urn:thirdparty:\"]";
+            description: "prefixes of scopes that are automatically allowed for this application";
+        }
+    ];
 }
 
 message LoginVersion {

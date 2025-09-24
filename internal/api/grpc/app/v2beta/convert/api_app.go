@@ -17,6 +17,7 @@ func CreateAPIApplicationRequestToDomain(name, projectID, appID string, app *app
 		AppName:        name,
 		AppID:          appID,
 		AuthMethodType: apiAuthMethodTypeToDomain(app.GetAuthMethodType()),
+		AllowedScopePrefixes: app.GetAllowedScopePrefixes(),
 	}
 }
 
@@ -27,6 +28,7 @@ func UpdateAPIApplicationConfigurationRequestToDomain(appID, projectID string, a
 		},
 		AppID:          appID,
 		AuthMethodType: apiAuthMethodTypeToDomain(app.GetAuthMethodType()),
+		AllowedScopePrefixes: app.GetAllowedScopePrefixes(),
 	}
 }
 
@@ -35,6 +37,7 @@ func appAPIConfigToPb(apiApp *query.APIApp) app.ApplicationConfig {
 		ApiConfig: &app.APIConfig{
 			ClientId:       apiApp.ClientID,
 			AuthMethodType: apiAuthMethodTypeToPb(apiApp.AuthMethodType),
+			AllowedScopePrefixes: apiApp.AllowedScopePrefixes,
 		},
 	}
 }

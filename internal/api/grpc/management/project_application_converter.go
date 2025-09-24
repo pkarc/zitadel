@@ -91,8 +91,9 @@ func AddAPIAppRequestToDomain(app *mgmt_pb.AddAPIAppRequest) *domain.APIApp {
 		ObjectRoot: models.ObjectRoot{
 			AggregateID: app.ProjectId,
 		},
-		AppName:        app.Name,
-		AuthMethodType: app_grpc.APIAuthMethodTypeToDomain(app.AuthMethodType),
+		AppName:        	  app.Name,
+		AuthMethodType: 	  app_grpc.APIAuthMethodTypeToDomain(app.AuthMethodType),
+		AllowedScopePrefixes: app.AllowedScopePrefixes,
 	}
 }
 
@@ -157,6 +158,7 @@ func UpdateAPIAppConfigRequestToDomain(app *mgmt_pb.UpdateAPIAppConfigRequest) *
 		},
 		AppID:          app.AppId,
 		AuthMethodType: app_grpc.APIAuthMethodTypeToDomain(app.AuthMethodType),
+		AllowedScopePrefixes: app.AllowedScopePrefixes,
 	}
 }
 

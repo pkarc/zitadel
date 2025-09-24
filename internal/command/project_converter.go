@@ -71,12 +71,13 @@ func samlWriteModelToSAMLConfig(writeModel *SAMLApplicationWriteModel) *domain.S
 
 func apiWriteModelToAPIConfig(writeModel *APIApplicationWriteModel) *domain.APIApp {
 	return &domain.APIApp{
-		ObjectRoot:     writeModelToObjectRoot(writeModel.WriteModel),
-		AppID:          writeModel.AppID,
-		AppName:        writeModel.AppName,
-		State:          writeModel.State,
-		ClientID:       writeModel.ClientID,
-		AuthMethodType: writeModel.AuthMethodType,
+		ObjectRoot:           writeModelToObjectRoot(writeModel.WriteModel),
+		AppID:                writeModel.AppID,
+		AppName:              writeModel.AppName,
+		State:                writeModel.State,
+		ClientID:             writeModel.ClientID,
+		AuthMethodType:       writeModel.AuthMethodType,
+		AllowedScopePrefixes: writeModel.AllowedScopePrefixes,
 	}
 }
 

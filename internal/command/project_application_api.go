@@ -14,8 +14,9 @@ import (
 
 type addAPIApp struct {
 	AddApp
-	AuthMethodType domain.APIAuthMethodType
-
+	AuthMethodType       domain.APIAuthMethodType
+	AllowedScopePrefixes []string
+	
 	ClientID          string
 	EncodedHash       string
 	ClientSecretPlain string
@@ -61,6 +62,7 @@ func (c *Commands) AddAPIAppCommand(app *addAPIApp) preparation.Validation {
 					app.ClientID,
 					app.EncodedHash,
 					app.AuthMethodType,
+					trimStringSliceWhiteSpaces(app.AllowedScopePrefixes),
 				),
 			}, nil
 		}, nil
@@ -149,7 +151,9 @@ func (c *Commands) addAPIApplicationWithID(ctx context.Context, apiApp *domain.A
 		apiApp.AppID,
 		apiApp.ClientID,
 		apiApp.EncodedHash,
-		apiApp.AuthMethodType))
+		apiApp.AuthMethodType,
+		trimStringSliceWhiteSpaces(apiApp.AllowedScopePrefixes),
+	))
 
 	addedApplication.AppID = apiApp.AppID
 	pushedEvents, err := c.eventstore.Push(ctx, events...)
@@ -192,7 +196,9 @@ func (c *Commands) UpdateAPIApplication(ctx context.Context, apiApp *domain.APIA
 		ctx,
 		projectAgg,
 		apiApp.AppID,
-		apiApp.AuthMethodType)
+		apiApp.AuthMethodType,
+		trimStringSliceWhiteSpaces(apiApp.AllowedScopePrefixes),
+	)
 	if err != nil {
 		return nil, err
 	}

@@ -96,6 +96,7 @@ func AppAPIConfigToPb(app *query.APIApp) app_pb.AppConfig {
 		ApiConfig: &app_pb.APIConfig{
 			ClientId:       app.ClientID,
 			AuthMethodType: APIAuthMethodeTypeToPb(app.AuthMethodType),
+			AllowedScopePrefixes: app.AllowedScopePrefixes,
 		},
 	}
 }

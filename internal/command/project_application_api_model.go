@@ -2,6 +2,7 @@ package command
 
 import (
 	"context"
+	"slices"
 
 	"github.com/zitadel/zitadel/internal/crypto"
 	"github.com/zitadel/zitadel/internal/domain"
@@ -12,14 +13,15 @@ import (
 type APIApplicationWriteModel struct {
 	eventstore.WriteModel
 
-	AppID              string
-	AppName            string
-	ClientID           string
-	HashedSecret       string
-	ClientSecretString string
-	AuthMethodType     domain.APIAuthMethodType
-	State              domain.AppState
-	api                bool
+	AppID                string
+	AppName              string
+	ClientID             string
+	HashedSecret         string
+	ClientSecretString   string
+	AuthMethodType       domain.APIAuthMethodType
+	AllowedScopePrefixes []string
+	State                domain.AppState
+	api                  bool
 }
 
 func NewAPIApplicationWriteModelWithAppID(projectID, appID, resourceOwner string) *APIApplicationWriteModel {
@@ -134,11 +136,15 @@ func (wm *APIApplicationWriteModel) appendAddAPIEvent(e *project.APIConfigAddedE
 	wm.ClientID = e.ClientID
 	wm.HashedSecret = crypto.SecretOrEncodedHash(e.ClientSecret, e.HashedSecret)
 	wm.AuthMethodType = e.AuthMethodType
+	wm.AllowedScopePrefixes = e.AllowedScopePrefixes
 }
 
 func (wm *APIApplicationWriteModel) appendChangeAPIEvent(e *project.APIConfigChangedEvent) {
 	if e.AuthMethodType != nil {
 		wm.AuthMethodType = *e.AuthMethodType
+	}
+	if e.AllowedScopePrefixes != nil {
+		wm.AllowedScopePrefixes = *e.AllowedScopePrefixes
 	}
 }
 
@@ -167,6 +173,7 @@ func (wm *APIApplicationWriteModel) NewChangedEvent(
 	aggregate *eventstore.Aggregate,
 	appID string,
 	authMethodType domain.APIAuthMethodType,
+	allowedScopePrefixes []string,
 ) (*project.APIConfigChangedEvent, bool, error) {
 	changes := make([]project.APIConfigChanges, 0)
 	var err error
@@ -174,6 +181,10 @@ func (wm *APIApplicationWriteModel) NewChangedEvent(
 	if wm.AuthMethodType != authMethodType {
 		changes = append(changes, project.ChangeAPIAuthMethodType(authMethodType))
 	}
+	if allowedScopePrefixes != nil && !slices.Equal(wm.AllowedScopePrefixes, allowedScopePrefixes) {
+		changes = append(changes, project.ChangeAllowedScopePrefixes(allowedScopePrefixes))
+	}
+
 	if len(changes) == 0 {
 		return nil, false, nil
 	}

@@ -10345,6 +10345,12 @@ message AddAPIAppRequest {
         }
     ];
     zitadel.app.v1.APIAuthMethodType auth_method_type = 3 [(validate.rules).enum = {defined_only: true}];
+    repeated string allowed_scope_prefixes = 4 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "[\"urn:thirdparty:\"]";
+            description: "prefixes of scopes that are automatically allowed for this application";
+        }
+    ];
 }
 
 message AddAPIAppResponse {
@@ -10505,6 +10511,12 @@ message UpdateAPIAppConfigRequest {
     string project_id = 1 [(validate.rules).string = {min_len: 1, max_len: 200}];
     string app_id = 2 [(validate.rules).string = {min_len: 1, max_len: 200}];
     zitadel.app.v1.APIAuthMethodType auth_method_type = 7 [(validate.rules).enum = {defined_only: true}];
+    repeated string allowed_scope_prefixes = 8 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "[\"urn:thirdparty:\"]";
+            description: "prefixes of scopes that are automatically allowed for this application";
+        }
+    ];
 }
 
 message UpdateAPIAppConfigResponse {

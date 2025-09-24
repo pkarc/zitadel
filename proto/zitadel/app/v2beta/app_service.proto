@@ -631,6 +631,12 @@ message CreateSAMLApplicationResponse {}
 
 message CreateAPIApplicationRequest {
     APIAuthMethodType auth_method_type = 1 [(validate.rules).enum = {defined_only: true}];
+    repeated string allowed_scope_prefixes = 2 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "[\"urn:thirdparty:\"]";
+            description: "prefixes of scopes that are automatically allowed for this application";
+        }
+    ];
 }
 
 message CreateAPIApplicationResponse {
@@ -792,6 +798,12 @@ message UpdateOIDCApplicationConfigurationRequest {
 
 message UpdateAPIApplicationConfigurationRequest {
     APIAuthMethodType auth_method_type = 1 [(validate.rules).enum = {defined_only: true}];
+    repeated string allowed_scope_prefixes = 2 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "[\"urn:thirdparty:\"]";
+            description: "prefixes of scopes that are automatically allowed for this application";
+        }
+    ];
 }
 
 message GetApplicationRequest {
